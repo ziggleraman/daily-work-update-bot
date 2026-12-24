@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}{% from '_assignment_fields.html' import fields %}
+{% block title %}Assign work{% endblock %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('main.assignments') }}">← Assignments</a></p>
+<h1>Assign work</h1>
+<form method="post" class="card form">
+  {{ csrf() }}
+  {% set v = {'title': form.get('title'), 'employee': form.get('employee') or request.args.get('employee'), 'project': form.get('project'),
+              'description': form.get('description'), 'due': form.get('due'), 'priority': form.get('priority')} %}
+  {{ fields(v, people, projects, priorities) }}
+  <button class="btn btn-primary" type="submit">Assign</button>
+</form>
+{% endblock %}

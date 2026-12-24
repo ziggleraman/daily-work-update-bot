@@ -1,0 +1,30 @@
+{% macro badge(text, kind='neutral') %}<span class="badge badge-{{ kind }}">{{ text }}</span>{% endmacro %}
+{% macro status_badge(s) %}{% set k = {'todo':'neutral','in_progress':'info','blocked':'bad','done':'good'}[s] %}{{ badge(s|status_label, k) }}{% endmacro %}
+{% macro priority_badge(p) %}{% set k = {'low':'neutral','medium':'info','high':'warn','urgent':'bad'}[p] %}{{ badge(p|capitalize, k) }}{% endmacro %}
+{% macro severity_badge(s) %}{% set k = {'low':'neutral','medium':'warn','high':'bad'}.get(s,'warn') %}{{ badge((s or 'medium')|capitalize, k) }}{% endmacro %}
+{% macro progress(p) %}<span class="prog"><progress max="100" value="{{ p or 0 }}"></progress><span>{{ p if p is not none else 0 }}%</span></span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro assignment_table(rows, today, show_person=True, edit=True) %}
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Task</th>{% if show_person %}<th>Assigned to</th>{% endif %}<th>Project</th><th>Due</th><th>Priority</th><th>Status</th><th>Progress</th>{% if edit %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for a in rows %}
+  <tr>
+    <td><strong>{{ a.title }}</strong></td>
+    {% if show_person %}<td><a href="{{ url_for('main.employee_detail', emp_id=a.employee_id) }}">{{ a.employee_name }}</a></td>{% endif %}
+    <td>{{ a.project_name or '—' }}</td>
+    <td>{{ a.due_date|fmt_date }}{% if a.is_overdue(today) %} {{ badge('Overdue','bad') }}{% endif %}</td>
+    <td>{{ priority_badge(a.priority) }}</td><td>{{ status_badge(a.status) }}</td><td>{{ progress(a.progress) }}</td>
+    {% if edit %}<td><a class="btn btn-small" href="{{ url_for('main.assignment_edit', assignment_id=a.id) }}">Edit</a></td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="empty">No assignments to show.</p>{% endif %}
+{% endmacro %}
+{% macro update_card(u) %}
+<article class="card update">
+  <header><a href="{{ url_for('main.employee_detail', emp_id=u.employee_id) }}"><strong>{{ u.employee_name }}</strong></a>
+    <span class="muted">{{ u.day|fmt_date('%a %d %b %Y') }}</span></header>
+  <dl><dt>Yesterday</dt><dd>{{ u.yesterday }}</dd><dt>Today</dt><dd>{{ u.today }}</dd>
+  {% if u.blockers %}<dt>Blocker</dt><dd class="blocker">{{ severity_badge(u.blocker_severity) }} {{ u.blockers }}</dd>{% endif %}</dl>
+</article>
+{% endmacro %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}
+{% block title %}Sign in{% endblock %}
+{% block login_content %}
+<form method="post" class="card login-card" autocomplete="on">
+  {{ csrf() }}
+  <div class="brand">DAILY UPDATES<small>Manager sign-in</small></div>
+  <label>Username<input name="username" required autofocus autocomplete="username"></label>
+  <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="btn btn-primary" type="submit">Sign in</button>
+  <p class="muted small">Managers only. Employees use the Slack app.</p>
+</form>
+{% endblock %}

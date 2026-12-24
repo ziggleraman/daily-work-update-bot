@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% from '_macros.html' import badge, progress, severity_badge, csrf %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview <span class="muted">{{ o.day|fmt_date('%A, %d %B %Y') }}</span></h1>
+<section class="kpis">
+  <div class="kpi"><span>Submitted today</span><strong>{{ o.submitted|length }} / {{ o.total }}</strong><em>{{ o.submit_rate }}%</em></div>
+  <div class="kpi {{ 'kpi-warn' if o.missing }}"><span>Still missing</span><strong>{{ o.missing|length }}</strong><em>no update yet</em></div>
+  <div class="kpi {{ 'kpi-bad' if o.open_blockers }}"><span>Open blockers</span><strong>{{ o.open_blockers|length }}</strong><em>need attention</em></div>
+  <div class="kpi {{ 'kpi-warn' if o.overdue }}"><span>Overdue tasks</span><strong>{{ o.overdue|length }}</strong><em>of {{ o.open_assignments|length }} open</em></div>
+  <div class="kpi"><span>Average progress</span><strong>{{ o.avg_progress }}%</strong><em>open assignments</em></div>
+</section>
+<div class="two-col charts-row">
+  <section class="card"><h2>Submissions, last 14 days</h2>{{ charts.submissions }}</section>
+  <section class="card"><h2>Assignments by status</h2>{{ charts.status }}</section>
+</div>
+<div class="two-col">
+  <section class="card">
+    <h2>Today's updates</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Employee</th><th>Status</th><th>Plan for today</th><th>Blocker</th></tr></thead>
+      <tbody>
+      {% for e, u in o.submitted %}<tr><td><a href="{{ url_for('main.employee_detail', emp_id=e.id) }}">{{ e.name }}</a></td>
+        <td>{{ badge('Submitted','good') }}</td><td class="clip">{{ u.today }}</td>
+        <td>{% if u.blockers %}{{ severity_badge(u.blocker_severity) }}{% else %}—{% endif %}</td></tr>{% endfor %}
+      {% for e in o.missing %}<tr><td><a href="{{ url_for('main.employee_detail', emp_id=e.id) }}">{{ e.name }}</a></td>
+        <td>{{ badge('Missing','warn') }}</td><td class="muted">—</td><td>—</td></tr>{% endfor %}
+      </tbody></table></div>
+  </section>
+  <div class="stack">
+    <section class="card"><h2>Open blockers</h2>
+      {% for b in o.open_blockers[:5] %}
+      <div class="item"><div>{{ severity_badge(b.severity) }} <strong>{{ b.employee_name }}</strong> <span class="muted">{{ b.day|fmt_date }}</span><p>{{ b.text }}</p></div>
+        <form method="post" action="{{ url_for('main.blocker_resolve', blocker_id=b.id) }}">{{ csrf() }}<input type="hidden" name="back" value="/"><button class="btn btn-small">Resolve</button></form></div>
+      {% else %}<p class="empty">No open blockers. 🎉</p>{% endfor %}
+    </section>
+    <section class="card"><h2>Due in the next 3 days</h2>
+      {% for a in o.due_soon[:6] %}<div class="item"><div><strong>{{ a.title }}</strong><br><span class="muted">{{ a.employee_name }} · due {{ a.due_date|fmt_date }}</span></div>{{ progress(a.progress) }}</div>
+      {% else %}<p class="empty">Nothing due soon.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

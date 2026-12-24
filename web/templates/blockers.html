@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_macros.html' import severity_badge, csrf, badge %}
+{% block title %}Blockers{% endblock %}
+{% block content %}
+<h1>Blockers</h1>
+<section class="card"><h2>Open ({{ open_rows|length }})</h2>
+{% for b in open_rows %}<div class="item"><div>{{ severity_badge(b.severity) }} <strong>{{ b.employee_name }}</strong> <span class="muted">reported {{ b.day|fmt_date }}</span><p>{{ b.text }}</p></div>
+  <form method="post" action="{{ url_for('main.blocker_resolve', blocker_id=b.id) }}">{{ csrf() }}<button class="btn btn-small">Mark resolved</button></form></div>
+{% else %}<p class="empty">No open blockers. 🎉</p>{% endfor %}</section>
+<section class="card"><h2>Recently resolved</h2>
+{% for b in done_rows %}<div class="item"><div>{{ badge('Resolved','good') }} <strong>{{ b.employee_name }}</strong> <span class="muted">{{ b.day|fmt_date }}</span><p>{{ b.text }}</p></div></div>
+{% else %}<p class="empty">Nothing resolved yet.</p>{% endfor %}</section>
+{% endblock %}

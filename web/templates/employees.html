@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from '_macros.html' import badge, progress %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<h1>Employees</h1>
+<section class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Team</th><th>Today</th><th>Last update</th><th>Open tasks</th><th>Avg. progress</th><th>Blockers</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><a href="{{ url_for('main.employee_detail', emp_id=r.emp.id) }}"><strong>{{ r.emp.name }}</strong></a></td>
+    <td>{{ r.emp.team or '—' }}</td>
+    <td>{% if r.today %}{{ badge('Submitted','good') }}{% else %}{{ badge('Missing','warn') }}{% endif %}</td>
+    <td>{{ r.last.day|fmt_date if r.last else '—' }}</td>
+    <td>{{ r.open }}{% if r.overdue %} {{ badge(r.overdue ~ ' overdue','bad') }}{% endif %}</td>
+    <td>{% if r.avg is not none %}{{ progress(r.avg) }}{% else %}—{% endif %}</td>
+    <td>{% if r.blockers %}{{ badge(r.blockers,'bad') }}{% else %}0{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No employees yet. They appear after they first use the Slack bot.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

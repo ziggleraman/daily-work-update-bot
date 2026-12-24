@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf, progress %}{% from '_assignment_fields.html' import fields %}
+{% block title %}Edit assignment<section class="card"><h2>History</h2>
+{% for h in history %}<div class="item"><div><strong>{{ h.by_name or 'System' }}</strong>
+  <span class="muted">{{ h.at.strftime('%d %b %Y %H:%M') }} UTC</span>
+  <p>{{ h.old_status|status_label }} → {{ h.new_status|status_label }} · {{ h.old_progress }}% → {{ h.new_progress }}%{% if h.note %}<br>{{ h.note }}{% endif %}</p></div></div>
+{% else %}<p class="empty">No changes recorded yet.</p>{% endfor %}</section>
+{% endblock %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('main.assignments') }}">← Assignments</a></p>
+<h1>Edit assignment</h1>
+<p class="muted">{{ a.project_name or 'No project' }} · currently {{ a.employee_name }} · {{ progress(a.progress) }}</p>
+<form method="post" class="card form">
+  {{ csrf() }}
+  {% set v = {'title': request.form.get('title', a.title), 'employee': request.form.get('employee', a.employee_id),
+              'due': request.form.get('due', a.due_date.isoformat() if a.due_date else ''), 'priority': request.form.get('priority', a.priority),
+              'status': request.form.get('status', a.status), 'progress': request.form.get('progress', a.progress)} %}
+  {{ fields(v, people, projects, priorities, statuses, edit=true) }}
+  <button class="btn btn-primary" type="submit">Save changes</button>
+</form>
+<section class="card"><h2>History</h2>
+{% for h in history %}<div class="item"><div><strong>{{ h.by_name or 'System' }}</strong>
+  <span class="muted">{{ h.at.strftime('%d %b %Y %H:%M') }} UTC</span>
+  <p>{{ h.old_status|status_label }} → {{ h.new_status|status_label }} · {{ h.old_progress }}% → {{ h.new_progress }}%{% if h.note %}<br>{{ h.note }}{% endif %}</p></div></div>
+{% else %}<p class="empty">No changes recorded yet.</p>{% endfor %}</section>
+{% endblock %}

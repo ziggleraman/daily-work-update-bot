@@ -1,0 +1,43 @@
+{% from '_macros.html' import csrf %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Daily Updates</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% macro flashes() %}{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+  <div class="flashes">{% for cat, m in msgs %}<div class="flash flash-{{ cat }}" role="status">{{ m }}</div>{% endfor %}</div>
+{% endif %}{% endwith %}{% endmacro %}
+{% if manager %}
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">DAILY UPDATES<small>Manager dashboard</small></div>
+    {% set ep = request.endpoint or '' %}
+    <nav>
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">Overview</a>
+      <a href="{{ url_for('main.employees') }}" class="{{ 'active' if ep.startswith('main.employee') }}">Employees</a>
+      <a href="{{ url_for('main.updates') }}" class="{{ 'active' if ep == 'main.updates' }}">Daily updates</a>
+      <a href="{{ url_for('main.assignments') }}" class="{{ 'active' if ep.startswith('main.assignment') }}">Assignments</a>
+      <a href="{{ url_for('main.projects') }}" class="{{ 'active' if ep == 'main.projects' }}">Projects</a>
+      <a href="{{ url_for('main.blockers') }}" class="{{ 'active' if ep.startswith('main.blocker') }}">Blockers</a>
+      <a href="{{ url_for('main.reports_page') }}" class="{{ 'active' if ep.startswith('main.report') }}">Reports</a>
+    </nav>
+    <div class="side-foot">
+      <div class="muted">Signed in as<br><strong>{{ manager.name }}</strong></div>
+      <button type="button" class="btn btn-ghost" id="theme-toggle" aria-label="Switch between light and dark mode">Dark / light</button>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="btn btn-ghost" type="submit">Sign out</button></form>
+    </div>
+  </aside>
+  <main class="content">{{ flashes() }}{% block content %}{% endblock %}</main>
+</div>
+{% else %}
+<main class="login-wrap">
+  <button type="button" class="btn btn-ghost corner" id="theme-toggle">Dark / light</button>
+  {{ flashes() }}{% block login_content %}{% endblock %}
+</main>
+{% endif %}
+</body>
+</html>

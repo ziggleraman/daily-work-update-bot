@@ -1,0 +1,19 @@
+{% macro fields(v, people, projects, priorities, statuses=none, edit=false) %}
+<label>Task<input name="title" required maxlength="150" value="{{ v.title or '' }}"></label>
+<label>Assign to<select name="employee" required>
+  <option value="">Choose a person…</option>
+  {% for p in people %}<option value="{{ p.id }}" {{ 'selected' if p.id == v.employee }}>{{ p.name }}{{ ' (manager)' if p.is_manager }}</option>{% endfor %}</select></label>
+{% if not edit %}
+<label>Project<select name="project"><option value="">No project</option>
+  {% for p in projects %}<option value="{{ p.id }}" {{ 'selected' if p.id|string == v.project }}>{{ p.name }}</option>{% endfor %}</select></label>
+<label>Details<textarea name="description" rows="3" maxlength="1000">{{ v.description or '' }}</textarea></label>
+{% endif %}
+<div class="row">
+  <label>Due date<input type="date" name="due" value="{{ v.due or '' }}"></label>
+  <label>Priority<select name="priority">{% for p in priorities %}<option value="{{ p }}" {{ 'selected' if p == (v.priority or 'medium') }}>{{ p|capitalize }}</option>{% endfor %}</select></label>
+  {% if edit %}
+  <label>Status<select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == v.status }}>{{ s|status_label }}</option>{% endfor %}</select></label>
+  <label>Progress (%)<input type="number" name="progress" min="0" max="100" value="{{ v.progress }}"></label>
+  {% endif %}
+</div>
+{% endmacro %}

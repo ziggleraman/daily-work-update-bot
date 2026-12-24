@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from '_macros.html' import assignment_table, update_card %}
+{% block title %}{{ emp.name }}{% endblock %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('main.employees') }}">← All employees</a></p>
+<h1>{{ emp.name }} <span class="muted">{{ emp.team }}</span></h1>
+<section class="card"><h2>Assignments</h2>{{ assignment_table(assignments, today, show_person=False) }}
+  <p><a class="btn btn-primary" href="{{ url_for('main.assignment_new', employee=emp.id) }}">Assign new work</a></p></section>
+<h2>Updates (last 14 days)</h2>
+{% for u in updates %}{{ update_card(u) }}{% else %}<p class="empty">No updates in the last 14 days.</p>{% endfor %}
+{% endblock %}

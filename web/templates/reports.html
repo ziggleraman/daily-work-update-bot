@@ -1,0 +1,64 @@
+{% extends 'base.html' %}{% from '_macros.html' import badge, progress, severity_badge %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% macro pct(v) %}{{ '—' if v is none else (v|round|int ~ '%') }}{% endmacro %}
+<div class="title-row"><h1>Reports <span class="muted">{{ start|fmt_date('%d %b') }} – {{ end|fmt_date('%d %b %Y') }}</span></h1>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{{ url_for('main.report_pdf', **qs) }}">Download PDF</a>
+    <a class="btn" href="{{ url_for('main.report_export', kind='updates', **qs) }}">Updates CSV</a>
+    <a class="btn" href="{{ url_for('main.report_export', kind='activity', **qs) }}">Activity CSV</a>
+    <a class="btn" href="{{ url_for('main.report_export', kind='assignments') }}">Assignments CSV</a>
+    <a class="btn" href="{{ url_for('main.report_export', kind='blockers') }}">Blockers CSV</a>
+  </div></div>
+
+<form class="filters card" method="get">
+  <label>Period<select name="range" id="range">
+    {% for v, label in [('7','Last 7 days'),('14','Last 14 days'),('30','Last 30 days'),('90','Last 90 days'),('custom','Custom…')] %}
+    <option value="{{ v }}" {{ 'selected' if v == preset }}>{{ label }}</option>{% endfor %}</select></label>
+  <label>From<input type="date" name="start" value="{{ start.isoformat() }}"></label>
+  <label>To<input type="date" name="end" value="{{ end.isoformat() }}"></label>
+  <button class="btn btn-primary" type="submit">Apply</button>
+  <span class="muted small">“From/To” are used when Period is “Custom…”.</span>
+</form>
+
+<section class="kpis">
+  <div class="kpi"><span>Submission rate</span><strong>{{ pct(r.kpis.submission_rate) }}</strong><em>{{ r.workdays|length }} workdays</em></div>
+  <div class="kpi"><span>Tasks completed</span><strong>{{ r.kpis.completed }}</strong><em>in this period</em></div>
+  <div class="kpi {{ 'kpi-warn' if r.kpis.overdue }}"><span>Overdue tasks</span><strong>{{ r.kpis.overdue }}</strong><em>of {{ r.kpis.open_tasks }} open</em></div>
+  <div class="kpi {{ 'kpi-bad' if r.kpis.open_blockers }}"><span>Open blockers</span><strong>{{ r.kpis.open_blockers }}</strong><em>{{ r.kpis.stale_blockers }} older than 3 days</em></div>
+  <div class="kpi"><span>Avg. progress</span><strong>{{ pct(r.kpis.avg_progress) }}</strong><em>open assignments</em></div>
+  <div class="kpi"><span>Blocker resolution</span><strong>{{ '—' if r.kpis.avg_blocker_days is none else r.kpis.avg_blocker_days ~ ' d' }}</strong><em>average</em></div>
+</section>
+
+<section class="card"><h2>Key insights</h2><ul class="insights">{% for t in r.insights %}<li>{{ t }}</li>{% endfor %}</ul></section>
+
+<div class="grid-2">
+  <section class="card"><h2>Update submission rate</h2>{{ charts.submissions }}</section>
+  <section class="card"><h2>Tasks completed per day</h2>{{ charts.completions }}</section>
+  <section class="card"><h2>Submission rate per person</h2>{{ charts.rates }}</section>
+  <section class="card"><h2>Open tasks per person</h2>{{ charts.workload }}</section>
+</div>
+
+<section class="card"><h2>People</h2><div class="table-wrap"><table>
+  <thead><tr><th>Employee</th><th>Updates</th><th>Rate</th><th>Streak</th><th>Done</th><th>Progress gained</th><th>Open</th><th>Overdue</th><th>Blockers</th><th>Avg. progress</th></tr></thead>
+  <tbody>{% for a in r.activity %}<tr>
+    <td><a href="{{ url_for('main.employee_detail', emp_id=a.employee.id) }}">{{ a.employee.name }}</a></td>
+    <td>{{ a.updates }}/{{ a.expected }}</td><td>{{ pct(a.rate) }}</td><td>{{ a.streak }} d</td><td>{{ a.completed }}</td><td>+{{ a.progress_gained }} pts</td>
+    <td>{{ a.open_tasks }}</td><td>{% if a.overdue %}{{ badge(a.overdue, 'bad') }}{% else %}0{% endif %}</td>
+    <td>{% if a.open_blockers %}{{ badge(a.open_blockers, 'warn') }}{% else %}0{% endif %}</td>
+    <td>{% if a.avg_progress is not none %}{{ progress(a.avg_progress) }}{% else %}—{% endif %}</td></tr>
+  {% else %}<tr><td colspan="10" class="empty">No employees yet.</td></tr>{% endfor %}</tbody></table></div></section>
+
+<div class="two-col">
+  <section class="card"><h2>Projects</h2><div class="table-wrap"><table>
+    <thead><tr><th>Project</th><th>Tasks</th><th>Done</th><th>Blocked</th><th>Overdue</th><th>Progress</th></tr></thead>
+    <tbody>{% for p in r.projects %}<tr><td><strong>{{ p.name }}</strong></td><td>{{ p.total }}</td><td>{{ p.done }}</td><td>{{ p.blocked }}</td><td>{{ p.overdue }}</td><td>{{ progress(p.avg_progress) }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No projects yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="card"><h2>Assignments by status</h2>{{ charts.status }}</section>
+</div>
+
+<section class="card"><h2>Open blockers</h2>
+{% for b in r.open_blockers %}<div class="item"><div>{{ severity_badge(b.severity) }} <strong>{{ b.employee_name }}</strong>
+  <span class="muted">reported {{ b.day|fmt_date }} · {{ (r.today - b.day).days }} days ago</span><p>{{ b.text }}</p></div></div>
+{% else %}<p class="empty">No open blockers.</p>{% endfor %}</section>
+{% endblock %}
