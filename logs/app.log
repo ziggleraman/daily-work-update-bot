@@ -1,0 +1,22 @@
+2026-12-24 10:58:25,353 WARNING web: FLASK_SECRET_KEY is not set (or too weak): using an insecure development key. Fix it in .env before deploying.
+2026-12-24 12:12:02,326 WARNING web: FLASK_SECRET_KEY is not set (or too weak): using an insecure development key. Fix it in .env before deploying.
+2026-12-24 12:16:03,917 WARNING slack_bolt.App: As you gave `client` as well, `token` will be unused.
+2026-12-24 12:16:05,302 INFO    bot.runtime: Scheduler on: reminder 09:30, follow-up 11:30, manager summary 12:00 (Asia/Kolkata)
+2026-12-24 12:16:05,358 INFO    bot.scheduler: Catching up job 'followup' (was due at 11:30)
+2026-12-24 12:16:05,370 INFO    bot.jobs: followup: {'sent': 0, 'skipped': 0, 'failed': 0}
+2026-12-24 12:16:05,371 INFO    bot.scheduler: Catching up job 'summary' (was due at 12:00)
+2026-12-24 12:16:06,374 INFO    bot.jobs: summary: {'sent': 1, 'skipped': 0, 'failed': 0}
+2026-12-24 12:16:06,375 INFO    bot.scheduler: Next job: reminder at Fri 25 Dec 09:30
+2026-12-24 12:16:07,387 INFO    slack_bolt.App: A new session has been established (session id: 6654a665-f36a-48c3-a580-f372a2068c15)
+2026-12-24 12:16:07,388 INFO    slack_bolt.App: Bolt app is running!
+2026-12-24 12:16:07,411 INFO    slack_bolt.App: Starting to receive messages from a new connection (session id: 6654a665-f36a-48c3-a580-f372a2068c15)
+2026-12-24 12:25:51,865 WARNING slack_bolt.App: As you gave `client` as well, `token` will be unused.
+2026-12-24 12:25:52,791 INFO    bot.runtime: Scheduler on: reminder 09:30, follow-up 11:30, manager summary 12:00 (Asia/Kolkata)
+2026-12-24 12:25:52,841 INFO    bot.scheduler: Catching up job 'followup' (was due at 11:30)
+2026-12-24 12:25:52,852 INFO    bot.jobs: followup: {'sent': 0, 'skipped': 0, 'failed': 0}
+2026-12-24 12:25:52,853 INFO    bot.scheduler: Catching up job 'summary' (was due at 12:00)
+2026-12-24 12:25:52,922 INFO    bot.jobs: summary: {'sent': 0, 'skipped': 1, 'failed': 0}
+2026-12-24 12:25:52,922 INFO    bot.scheduler: Next job: reminder at Fri 25 Dec 09:30
+2026-12-24 12:25:54,369 INFO    slack_bolt.App: A new session has been established (session id: 6b0cfdc8-1f54-4c96-90f3-43fcf3a26202)
+2026-12-24 12:25:54,370 INFO    slack_bolt.App: Bolt app is running!
+2026-12-24 12:25:54,413 INFO    slack_bolt.App: Starting to receive messages from a new connection (session id: 6b0cfdc8-1f54-4c96-90f3-43fcf3a26202)
