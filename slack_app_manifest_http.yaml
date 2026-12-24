@@ -1,0 +1,60 @@
+# Slack app manifest: HTTP MODE (production). Replace YOUR-PUBLIC-HOST with the public HTTPS address of your server
+# (see docs/DEPLOYMENT.md). Slack sends commands, events and button clicks to /slack/events on that address.
+display_information:
+  name: Daily Update Bot
+  description: Collects daily work updates and helps managers track progress.
+  background_color: '#009999'
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: Daily Update Bot
+    always_online: true
+  slash_commands:
+  - command: /update
+    description: Submit or edit today's work update
+    should_escape: false
+    url: https://YOUR-PUBLIC-HOST/slack/events
+  - command: /mytasks
+    description: Show your assignments and update progress
+    should_escape: false
+    url: https://YOUR-PUBLIC-HOST/slack/events
+  - command: /updatehelp
+    description: What can this bot do?
+    should_escape: false
+    url: https://YOUR-PUBLIC-HOST/slack/events
+  - command: /team
+    description: Managers - who has reported today
+    should_escape: false
+    url: https://YOUR-PUBLIC-HOST/slack/events
+  - command: /assign
+    description: Managers - assign work to someone
+    should_escape: false
+    url: https://YOUR-PUBLIC-HOST/slack/events
+  - command: /report
+    description: Managers - the last 7 days at a glance
+    should_escape: false
+    url: https://YOUR-PUBLIC-HOST/slack/events
+oauth_config:
+  scopes:
+    bot:
+    - commands
+    - chat:write
+    - im:write
+    - im:history
+    - users:read
+    - users:read.email
+settings:
+  event_subscriptions:
+    bot_events:
+    - app_home_opened
+    - message.im
+    request_url: https://YOUR-PUBLIC-HOST/slack/events
+  interactivity:
+    is_enabled: true
+    request_url: https://YOUR-PUBLIC-HOST/slack/events
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

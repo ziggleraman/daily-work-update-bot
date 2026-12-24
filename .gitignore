@@ -1,0 +1,15 @@
+# secrets: never commit these
+.env
+
+# local data (contains employee information)
+data/*.db
+data/*.db-*
+data/backups/
+logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
