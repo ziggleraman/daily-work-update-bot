@@ -6,3 +6,4 @@ tzdata>=2024.1; sys_platform == "win32"        # Windows has no built-in time-zo
 # PDF export of reports (the dashboard, Slack bot and CSV export work without them)
 reportlab>=4.0
 matplotlib>=3.8
+PyYAML
